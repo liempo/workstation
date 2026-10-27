@@ -32,7 +32,6 @@
       "crest-browser"
       "discord"
       "ghostty"
-      "monitorcontrol"
       "moonlight"
       "paseo"
       "stats"
@@ -43,10 +42,9 @@
       "whatsapp"
       "zoom"
     ];
-    masApps = {
-      Amphetamine = 937984704;
-    };
-    # Xcode: install manually from the App Store (not masApps — mas re-downloads on drs).
+    # Xcode: manage manually in the App Store.
+    # masApps detection relies on Spotlight indexing, which is disabled below.
+    # Use macOS's built-in caffeinate CLI to prevent sleep.
   };
 
   # nix-darwin launchd labels: com.liempo.* (was org.nixos.*)

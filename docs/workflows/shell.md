@@ -94,14 +94,11 @@ Fzf and zoxide also have Zsh integrations.
 
 ## GUI apps
 
-Declared in `system/configuration.nix` via Homebrew:
+GUI apps are managed through Homebrew; see `homebrew.casks` in
+`system/configuration.nix` for the current list.
 
-| Source | Apps |
-|--------|------|
-| Casks | Arc, Ghostty, MonitorControl, Stats, Tailscale, Android Studio, Tinycast, Zoom |
-
-Amphetamine is declared in `homebrew.masApps`; run `drs` while signed into the
-Mac App Store to install it.
+Use macOS's built-in `caffeinate -i` to prevent idle sleep until Ctrl+C;
+add `-d` to keep the display awake too.
 
 Xcode is installed manually from the App Store (not managed by `drs`).
 Use it for SourceKit in Neovim and native Apple builds.
