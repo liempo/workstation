@@ -53,7 +53,7 @@
         export DOCKER_HOST="unix://$(podman machine inspect podman-machine-default --format '{{.ConnectionInfo.PodmanSocket.Path}}')"
 
         tat() {
-          if [[ -n "$TMUX" || ! -o interactive ]]; then
+          if [[ ! -o interactive ]]; then
             return 0
           fi
 
@@ -61,8 +61,13 @@
             return 0
           fi
 
+          if (( $# > 1 )); then
+            print -u2 'Usage: tat [directory]'
+            return 1
+          fi
+
           local directory name
-          directory=$(pwd -P) || return 1
+          directory=$(builtin cd -- "''${1:-.}" && pwd -P) || return 1
           name="$directory"
           if [[ "$directory" == "$HOME" ]]; then
             name='~'
@@ -71,7 +76,14 @@
           fi
           # Tmux reserves dots and colons in session names.
           name="''${name//[.:]/_}"
-          tmux new-session -A -s "$name" -c "$directory"
+          if [[ -n "$TMUX" ]]; then
+            if ! tmux has-session -t "=$name" 2>/dev/null; then
+              tmux new-session -d -s "$name" -c "$directory" || return 1
+            fi
+            tmux switch-client -t "=$name"
+          else
+            tmux new-session -A -s "$name" -c "$directory"
+          fi
         }
 
         bindkey '^J' down-line-or-history

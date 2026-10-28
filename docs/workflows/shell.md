@@ -14,14 +14,17 @@ It is not in this module.
 
 ## Tmux
 
-Zsh does not start or attach to tmux automatically. Run `tat` to attach to or create
-a session for the current directory, with new sessions starting in that directory.
+Zsh does not start or attach to tmux automatically. Run `tat [directory]` to attach
+to or create a session for that directory (default: current directory), with new
+sessions starting there. For example, `tat ~/.dots`. Inside tmux, it switches to
+the matching session, creating it detached first if needed, without nesting tmux.
+The calling shell's directory is unchanged.
 Session names use the physical directory path, with the home prefix shortened to `~`
 and dots/colons replaced by underscores (for example, `~/.dots` becomes `~/_dots`).
 There is no hash suffix. Symlink paths share a session; paths differing only in
 replaced characters can collide. Old hash-named sessions are not renamed.
 There is no menu or shared `main` session; existing sessions are left untouched.
-Inside tmux it does nothing. `TMUX_AUTO` and `TMUX_AUTO_MAIN` are no longer used.
+`TMUX_AUTO` and `TMUX_AUTO_MAIN` are no longer used.
 `tat` runs tmux without replacing the shell, so detaching or exiting tmux returns to the shell.
 
 Tmux uses built-in status formatting (no TPM/plugins); `PREFIX` appears while the prefix is active.
@@ -78,7 +81,7 @@ python3 tests/tmux-ssh-window.py  # requires Python 3, Bash, tmux
 |---------|-------|---------|
 | `drs` | none | Rebuild system config. Use `drs --impure` for writable symlinks. |
 | `vact` | none | Activate or deactivate `./.venv` by directory. |
-| `tat` | none | Attach to/create a tmux session for the current directory. |
+| `tat [directory]` | none | Attach to/create or switch to a directory's tmux session. |
 
 ### drs
 
