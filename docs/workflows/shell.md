@@ -22,7 +22,7 @@ There is no hash suffix. Symlink paths share a session; paths differing only in
 replaced characters can collide. Old hash-named sessions are not renamed.
 There is no menu or shared `main` session; existing sessions are left untouched.
 Inside tmux it does nothing. `TMUX_AUTO` and `TMUX_AUTO_MAIN` are no longer used.
-`tat` replaces the shell with tmux, so detaching or exiting tmux closes that shell.
+`tat` runs tmux without replacing the shell, so detaching or exiting tmux returns to the shell.
 
 Tmux uses built-in status formatting (no TPM/plugins); `PREFIX` appears while the prefix is active.
 

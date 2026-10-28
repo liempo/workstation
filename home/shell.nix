@@ -71,7 +71,7 @@
           fi
           # Tmux reserves dots and colons in session names.
           name="''${name//[.:]/_}"
-          exec tmux new-session -A -s "$name" -c "$directory"
+          tmux new-session -A -s "$name" -c "$directory"
         }
 
         bindkey '^J' down-line-or-history
