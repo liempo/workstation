@@ -12,6 +12,12 @@ After changing this configuration, run `drs` and open a new shell.
 SSH key auto-load at login lives in `home/git.nix` next to `gitAccounts`.
 It is not in this module.
 
+## Ghostty
+
+`home/.config/ghostty/config` starts windows in `~`, disables window directory
+inheritance, and disables macOS window-state restoration. Tabs and splits retain
+their default directory inheritance. Apply with `drs`, then quit and reopen Ghostty.
+
 ## Tmux
 
 Zsh does not start or attach to tmux automatically. Run `tat [directory]` to attach
