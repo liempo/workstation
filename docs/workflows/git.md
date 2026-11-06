@@ -3,8 +3,59 @@
 This workstation uses two GitHub accounts: personal and astra.
 Git fetch/push uses SSH. GitHub API operations may use `gh` OAuth authentication;
 this does not replace the folder-based SSH configuration. Do not run `gh auth setup-git`.
-The active `gh` account is independent of Git's folder-based SSH identity;
-automatic API account routing is not configured.
+GitHub API identity uses the existing direnv integration: `liempo` is the default
+stored `gh` account; `~/Development/astra/.envrc` loads `alecastra` credentials
+for Astra and inheriting projects. Git's SSH routing remains independent.
+
+## GitHub CLI accounts (direnv)
+
+Authenticate both accounts once (use the matching browser account):
+
+```bash
+gh auth login --hostname github.com --git-protocol ssh --web --skip-ssh-key
+gh auth switch --hostname github.com --user liempo
+```
+
+Keep `liempo` globally active. The existing local `~/Development/astra/.envrc`
+retains its shared-tool setup and adds:
+
+```bash
+watch_file "$HOME/.dots/home/scripts/gh-astra.envrc"
+source "$HOME/.dots/home/scripts/gh-astra.envrc"
+```
+
+The versioned helper retrieves `alecastra`'s token from gh's credential store,
+exports it as `GH_TOKEN`, and sets `GH_HOST=github.com`. It never stores the token
+in source. An inherited `GITHUB_TOKEN` is unset inside Astra. Direnv restores the
+previous environment when leaving; don't globally export GitHub tokens or switch
+the default account to Astra. No Nix rebuild is needed for this helper.
+
+Authorize the parent environment once with `direnv allow ~/Development/astra`.
+Child directories inherit it unless they contain their own `.envrc`; those must
+include `source_up` and be separately approved. EJA already does this. A blocked
+child environment must be resolved, not treated as reliable account routing.
+Review/approve changes to child environments; direnv scripts are executable code.
+
+Verify the effective identity (auth status shows stored accounts, not just routing):
+
+```bash
+cd ~/Development/astra/careermatch/db
+gh api user --jq .login   # alecastra
+cd ~
+gh api user --jq .login   # liempo
+```
+
+Shell hooks run at the prompt. For scripts/agents that don't run shell hooks, use:
+
+```bash
+direnv exec ~/Development/astra/careermatch/db gh repo view
+```
+
+Environment inheritance is convenience routing, not a security sandbox: long-lived
+processes launched inside Astra retain their token when they later change cwd.
+Restart them outside Astra or explicitly reload direnv when crossing boundaries.
+Do not log `env`, `direnv export`, or token output: `GH_TOKEN` is a secret available
+to child processes. Explicit `-R` targets do not change the selected account.
 
 ## SSH keys
 
