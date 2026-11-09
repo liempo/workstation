@@ -85,6 +85,12 @@
     EnableTiledWindowMargins = true;
   };
 
+  # Fast key repeat (macOS-wide, including Ghostty; units are 1/60 second).
+  system.defaults.NSGlobalDomain = {
+    InitialKeyRepeat = 15; # 250 ms before repeating
+    KeyRepeat = 2; # ~33 ms between repeats
+  };
+
   # ⌘Esc toggles Stage Manager (222); ⌘Space and ⌘` belong to Tinycast.
   system.defaults.CustomUserPreferences = {
     # Use key repeat instead of macOS's press-and-hold accent picker in Ghostty.

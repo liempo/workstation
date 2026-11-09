@@ -18,6 +18,11 @@ It is not in this module.
 inheritance, and disables macOS window-state restoration. Tabs and splits retain
 their default directory inheritance. Apply with `drs`, then quit and reopen Ghostty.
 
+`system/configuration.nix` disables Ghostty's press-and-hold accent picker and sets
+macOS-wide key repeat: `InitialKeyRepeat = 15` (~250 ms delay), `KeyRepeat = 2`
+(~33 ms between repeats). Lower values are faster. Apply with `drs`, then log out
+and back in if the repeat settings do not take effect.
+
 ## Tmux
 
 Zsh does not start or attach to tmux automatically. Run `tat [directory]` to attach
