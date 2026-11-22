@@ -33,6 +33,7 @@
       "discord"
       "ghostty"
       "moonlight"
+      "opendisplay"
       "paseo"
       "stats"
       "tailscale-app"
