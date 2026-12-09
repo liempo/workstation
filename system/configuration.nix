@@ -24,6 +24,10 @@
         name = "abue-ammar/tinycast";
         trusted = true; # Homebrew 6+ HOMEBREW_REQUIRE_TAP_TRUST
       }
+      {
+        name = "ramazankara/tap";
+        trusted = true; # Homebrew 6+ HOMEBREW_REQUIRE_TAP_TRUST
+      }
     ];
     # Native macOS package includes the VM support needed by Podman Machine.
     brews = ["podman"];
@@ -33,6 +37,7 @@
       "discord"
       "ghostty"
       "moonlight"
+      "nightjar" # ramazankara/tap — Moonlight-protocol game-streaming client
       "opendisplay"
       "paseo"
       "stats"
