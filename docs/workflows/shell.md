@@ -38,14 +38,9 @@ There is no menu or shared `main` session; existing sessions are left untouched.
 `TMUX_AUTO` and `TMUX_AUTO_MAIN` are no longer used.
 `tat` runs tmux without replacing the shell, so detaching or exiting tmux returns to the shell.
 
-Tmux uses built-in status formatting (no TPM/plugins); `PREFIX` appears while the prefix is active.
-Inside tmux, press **Ctrl+Space** then **`f`** to open a `sesh` + `fzf --tmux` popup
-(configured directly in `home/.config/tmux/tmux.conf`) with section labels (`Search`,
-`Active Sessions`, `Preview`), Nerd Font icons, and live pane/directory previews
-(`sesh preview`). By default it lists only active tmux sessions; as soon as you type,
-it reloads `sesh` with `zoxide` results too. Use `Ctrl+t` (tmux), `Ctrl+z` (zoxide),
-`Ctrl+a` (all), or `Ctrl+x` (kill session), or type an existing directory path and
-press Enter to open a session there.
+Tmux uses built-in status formatting and two local, TPM-compatible plugins loaded
+directly from `home/.config/tmux/plugins/` (no TPM): `tmux-sessions` and `tmux-ssh`.
+`tmux-sessions` is also packaged on `PATH` by `home/shell.nix`.
 
 The tmux prefix is **Ctrl+Space**, followed by a command key (for example, `c`
 creates a window). Ghostty sends it as CSI-u (`csi:32;5u`), rather than a NUL
@@ -58,40 +53,41 @@ preferences and apply to built-in and external keyboards; apply with `drs`.
 
 Closing or detaching a terminal only drops the client. Sessions keep running until you kill the last pane, kill the tmux server, or reboot.
 
-### SSH windows (no nested tmux)
+### `tmux-sessions` (session picker)
+
+Source: `home/.config/tmux/plugins/tmux-sessions/` (`tmux-sessions.tmux`, `scripts/tmux-sessions.sh`).
+
+Press **Ctrl+Space** then **Space** to open the `sesh` + `fzf --tmux` popup with
+section labels (`Search`, `Active Sessions`, `Preview`) and live previews.
+
+- Default view lists only active local tmux sessions (`sesh list -i -t`); active `ssh/<host>` sessions show a yellow `󰣀` badge.
+- As you type in default mode:
+  - Starting the query with `ssh ` switches to SSH targets from `~/.zsh_history` (most recent first, preserving `user@host` like `root@host`), `~/.ssh/config`, and `~/.ssh/known_hosts`.
+  - Any other query switches to active sessions + `zoxide` directories.
+- Keybinds inside the picker (bottom footer updates based on the highlighted item):
+  - Filters: `Ctrl+t` (tmux), `Ctrl+z` (`zoxide`), `Ctrl+a` (all), `Ctrl+s` (SSH targets from `~/.zsh_history`/`~/.bash_history`, `~/.ssh/config`, and `~/.ssh/known_hosts`)
+  - Context `Ctrl+x`:
+    - Active tmux session highlighted: kills the session
+    - SSH host from `~/.ssh/known_hosts` highlighted: hides it from the SSH list by adding it to `~/.local/state/tmux-sessions/ignored-ssh-hosts` (no prompt; `known_hosts` is not modified). Remove a line from that file to show the host again.
+    - Shell history SSH entry highlighted: removes matching entries from `~/.zsh_history` / `~/.bash_history` without a confirmation dialog
+- Typing an existing directory path (including `~` / `~/...`) and pressing Enter opens a session there.
+- Selecting an SSH host or typing `ssh <host>` (or `ssh:<host>`) and pressing Enter creates/switches to a dedicated local tmux session (`ssh/<host>`) running `ssh -t -- <host>` with `@ssh-host` set on the session.
+
+### `tmux-ssh` (session-aware SSH splits)
+
+Source: `home/.config/tmux/plugins/tmux-ssh/tmux-ssh.tmux` (no helper script, no remote tmux nesting).
 
 | Keys after Ctrl+Space | Action |
 |----------------------|--------|
-| `%` | Side-by-side split; inherit this window's SSH host |
-| `"` | Top/bottom split; inherit this window's SSH host |
-| `c` | Standard new **local** window, even from an SSH window |
+| `%` | Side-by-side split; opens `ssh -t -- <host>` in `@ssh-host` sessions, local cwd otherwise |
+| `"` | Top/bottom split; opens `ssh -t -- <host>` in `@ssh-host` sessions, local cwd otherwise |
 
-The former prefix + Shift+S popup binding is removed. To create an SSH window manually,
-run `tmux-ssh-window new "$TMUX_PANE"` inside tmux.
-Enter `devstation`, another SSH alias, or `user@host`; blank input or Ctrl+C cancels.
-Put ports, keys, and jump hosts in `~/.ssh/config`, not the prompt.
-Each SSH window records its destination in the window-local `@ssh-host` option;
-its new splits open independent SSH shells on that host. Other windows are unaffected.
-Local splits inherit the current pane's local directory. Remote splits start in the
-remote login directory, not the current remote directory. Existing Ctrl+H/J/K/L
-navigation, mouse support, H/L window switching, and theme remain unchanged.
+Local tmux stays in charge (no nested remote tmux). Failed SSH panes remain visible
+(`remain-on-exit failed`); close with `Ctrl+Space` then `x`, or retry with `:respawn-pane`.
+Put ports, keys, and jump hosts in `~/.ssh/config`.
 
-This is opt-in: manually typing `ssh` in a local window does not mark it as remote.
-Only the `%`/`"` bindings use inheritance; raw `tmux split-window` or other bindings
-are not intercepted. There is no remote tmux and no helper to install on devstation.
-Failed SSH panes remain visible (`remain-on-exit failed`); close with prefix `x`,
-or retry with `:respawn-pane` from the tmux command prompt. Normal logout closes
-the pane. SSH disconnection does not preserve remote processes as remote tmux would.
-
-`home/scripts/tmux-ssh-window.sh` is packaged by Home Manager as `tmux-ssh-window`.
-It uses tmux and OpenSSH only—no TPM, additional session manager, or SSH plugin.
-After rebuilding, use a new tmux server or reload with
-`tmux source-file ~/.config/tmux/tmux.conf` from the updated shell environment.
-Validate the helper without real SSH connections or touching live sessions:
-
-```sh
-python3 tests/tmux-ssh-window.py  # requires Python 3, Bash, tmux
-```
+After rebuilding with `drs`, reload an existing tmux server with
+`tmux source-file ~/.config/tmux/tmux.conf`.
 
 ## Helpers
 

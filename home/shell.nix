@@ -10,13 +10,13 @@
     "${config.home.homeDirectory}/Library/Android/sdk/platform-tools"
   ];
 
-  # Use the existing tmux/OpenSSH/sesh packages; no TPM or SSH plugins.
+  # Local tmux plugins (no TPM): tmux-sessions (CLI + plugin) and tmux-ssh (tmux-only plugin).
   home.packages = [
     pkgs.sesh
     (pkgs.writeShellApplication {
-      name = "tmux-ssh-window";
-      runtimeInputs = [ pkgs.tmux pkgs.openssh ];
-      text = builtins.readFile ./scripts/tmux-ssh-window.sh;
+      name = "tmux-sessions";
+      runtimeInputs = [ pkgs.sesh pkgs.tmux pkgs.fzf pkgs.zoxide pkgs.openssh pkgs.gawk pkgs.gnused pkgs.coreutils ];
+      text = builtins.readFile ./.config/tmux/plugins/tmux-sessions/scripts/tmux-sessions.sh;
     })
   ];
 
