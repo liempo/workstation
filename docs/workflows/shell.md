@@ -39,12 +39,13 @@ There is no menu or shared `main` session; existing sessions are left untouched.
 `tat` runs tmux without replacing the shell, so detaching or exiting tmux returns to the shell.
 
 Tmux uses built-in status formatting (no TPM/plugins); `PREFIX` appears while the prefix is active.
-Inside tmux, press **Ctrl+Space** then **`f`** to open a `sesh` + `fzf` popup
-(`tmux-session-picker`, packaged from `home/scripts/tmux-session-picker.sh`) with
-Nerd Font icons and live pane/directory previews (`sesh preview`). By default it lists
-only active tmux sessions; as soon as you type, it reloads `sesh` with `zoxide`
-results too. Use `Ctrl+t` (tmux), `Ctrl+z` (zoxide), `Ctrl+a` (all), or `Ctrl+x`
-(kill session), or type an existing directory path and press Enter to open a session there.
+Inside tmux, press **Ctrl+Space** then **`f`** to open a `sesh` + `fzf --tmux` popup
+(configured directly in `home/.config/tmux/tmux.conf`) with section labels (`Search`,
+`Active Sessions`, `Preview`), Nerd Font icons, and live pane/directory previews
+(`sesh preview`). By default it lists only active tmux sessions; as soon as you type,
+it reloads `sesh` with `zoxide` results too. Use `Ctrl+t` (tmux), `Ctrl+z` (zoxide),
+`Ctrl+a` (all), or `Ctrl+x` (kill session), or type an existing directory path and
+press Enter to open a session there.
 
 The tmux prefix is **Ctrl+Space**, followed by a command key (for example, `c`
 creates a window). Ghostty sends it as CSI-u (`csi:32;5u`), rather than a NUL

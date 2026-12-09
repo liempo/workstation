@@ -10,18 +10,13 @@
     "${config.home.homeDirectory}/Library/Android/sdk/platform-tools"
   ];
 
-  # Use the existing tmux/OpenSSH/sesh/fzf/zoxide packages; no TPM or SSH plugins.
+  # Use the existing tmux/OpenSSH/sesh packages; no TPM or SSH plugins.
   home.packages = [
     pkgs.sesh
     (pkgs.writeShellApplication {
       name = "tmux-ssh-window";
       runtimeInputs = [ pkgs.tmux pkgs.openssh ];
       text = builtins.readFile ./scripts/tmux-ssh-window.sh;
-    })
-    (pkgs.writeShellApplication {
-      name = "tmux-session-picker";
-      runtimeInputs = [ pkgs.sesh pkgs.tmux pkgs.fzf pkgs.zoxide ];
-      text = builtins.readFile ./scripts/tmux-session-picker.sh;
     })
   ];
 
