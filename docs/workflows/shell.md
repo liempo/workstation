@@ -104,7 +104,7 @@ See [rebuild.md](rebuild.md).
 
 ## System tools
 
-Installed at system level (`system/configuration.nix`): tmux, neovim, zoxide, fzf, ripgrep, pi-coding-agent.
+Installed at system level (`system/configuration.nix`): tmux, neovim, ripgrep, pi-coding-agent.
 
 Installed via home-manager: git, gh, direnv, nodejs, bun, deno, fzf, zoxide.
 Fzf and zoxide also have Zsh integrations.

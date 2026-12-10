@@ -6,8 +6,6 @@
     pi-coding-agent
     tmux
     neovim
-    zoxide
-    fzf
     ripgrep
   ];
 
