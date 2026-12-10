@@ -1,4 +1,9 @@
-{pkgs, ...}: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: {
   system.primaryUser = "liempo";
 
   # CLI tools (replaces brew install)
@@ -51,9 +56,24 @@
   };
 
   # nix-darwin launchd labels: com.liempo.* (was org.nixos.*)
-  # System daemons must use /bin/sh + wait4path (store paths are not
-  # executable until /nix is mounted). Login Items therefore show "sh".
   launchd.labelPrefix = "com.liempo";
+
+  # Boot daemon: /nix is not mounted yet, so the job can't exec a store path.
+  # A named wrapper on the root volume waits for /nix, then execs the store
+  # binary. Login Items shows the wrapper's basename instead of "sh".
+  launchd.daemons.activate-system.serviceConfig.ProgramArguments = lib.mkForce [
+    "/usr/local/libexec/com.liempo.activate-system"
+  ];
+
+  system.activationScripts.preActivation.text = ''
+    install -d -m 755 /usr/local/libexec
+    cat > /usr/local/libexec/com.liempo.activate-system << 'EOF'
+    #!/bin/sh
+    /bin/wait4path /nix/store || exit 1
+    exec ${config.launchd.daemons.activate-system.command}
+    EOF
+    chmod 755 /usr/local/libexec/com.liempo.activate-system
+  '';
 
   # Keep Spotlight indexing off; reload symbolic hotkeys after defaults write.
   system.activationScripts.postActivation.text = ''

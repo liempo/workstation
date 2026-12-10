@@ -15,7 +15,7 @@ macOS picks a display name from:
 | SSH key auto-load (home-manager) | `com.liempo.ssh-add-keys` | `ssh-add-keys` |
 | KVM monitor input switch (home-manager) | `com.liempo.kvm` | `kvm` |
 | Syncthing (home-manager) | `com.liempo.syncthing` | `syncthing` |
-| nix-darwin activate-system | `com.liempo.activate-system` | `sh` (`/bin/sh` + `wait4path`, required at boot) |
+| nix-darwin activate-system | `com.liempo.activate-system` | `com.liempo.activate-system` (`/usr/local/libexec` wrapper) |
 | Determinate Nix daemon / store | `systems.determinate.*` | Determinate Systems (signed binaries) |
 | Determinate nix-hook | `systems.determinate.nix-installer.nix-hook` | `sh` (installer plist, outside this flake) |
 
@@ -23,19 +23,20 @@ macOS picks a display name from:
 
 Agents that start with `/bin/sh` show as `sh` in Settings (no stub `.app` / `AssociatedBundleIdentifiers`).
 
-Early at boot, `/nix` may not be mounted yet.
-nix-darwin and Determinate therefore start with:
+Early at boot, `/nix` may not be mounted yet, so boot jobs cannot exec a `/nix/store/...` path directly (that fails with `EX_CONFIG`).
+
+The nix-darwin `activate-system` daemon uses a named wrapper instead:
 
 ```text
-/bin/sh -c '/bin/wait4path /nix/... && exec …'
+/usr/local/libexec/com.liempo.activate-system
+  #!/bin/sh
+  /bin/wait4path /nix/store || exit 1
+  exec /nix/store/…-activate-system-start
 ```
 
-`/bin/sh` is always on the root volume.
-The real work runs only after the store exists.
-
-Do not set `ProgramArguments[0]` to a `/nix/store/...` wrapper for these boot jobs.
-That path fails at boot with `EX_CONFIG`.
-The same binary can still run later by hand.
+The wrapper is written by `system.activationScripts.preActivation` in `system/configuration.nix`.
+Its basename is the name Settings shows.
+The Determinate nix-hook still starts with `/bin/sh` (see Limits).
 
 ## nix-darwin prefix
 
@@ -68,7 +69,7 @@ plutil -p /Library/LaunchDaemons/systems.determinate.nix-installer.nix-hook.plis
 
 ## Limits
 
-- Determinate owns `systems.determinate.nix-installer.nix-hook`. Do not retarget it at store binaries.
+- Determinate owns `systems.determinate.nix-installer.nix-hook`. Do not retarget it at store binaries. It stays `sh` in Settings.
 - nix-darwin `serviceConfig` has no freeform plist keys. System daemons cannot set `AssociatedBundleIdentifiers` without upstream changes.
 - After you change executables, log out and log in (or reboot) if Settings still shows a stale name. BTM caches the old name.
 - A leftover `~/Applications/Workstation.app` from older generations is unused; remove it by hand if it remains after `drs`.
