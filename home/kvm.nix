@@ -236,6 +236,7 @@ in {
 
   launchd.agents.kvm = {
     enable = true;
+    waitForNixStore = false;
     config = {
       Label = "com.liempo.kvm";
       ProgramArguments = ["${kvmWatch}/bin/kvm-watch"];

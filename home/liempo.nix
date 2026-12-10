@@ -1,5 +1,7 @@
 {
   dots,
+  lib,
+  pkgs,
   ...
 }: let
   dotconfig = "${dots}/home";
@@ -19,6 +21,23 @@ in {
     overrideFolders = false;
     # Configure ~/Box (folder ID "box") in the GUI after pairing devstation.
     # Declaring the folder here would reset GUI-managed sharing on rebuild.
+  };
+
+  # Run syncthing directly (no /bin/sh wait4path wrapper) so macOS System Settings
+  # labels it "syncthing" instead of "sh".
+  launchd.agents.syncthing = {
+    waitForNixStore = false;
+    config = {
+      Label = lib.mkForce "com.liempo.syncthing";
+      ProgramArguments = lib.mkForce [
+        "${pkgs.syncthing}/bin/syncthing"
+        "serve"
+        "--no-browser"
+        "--no-restart"
+        "--no-upgrade"
+        "--gui-address=127.0.0.1:8384"
+      ];
+    };
   };
 
   # ---------------------------------------------------------------------------
