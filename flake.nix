@@ -11,58 +11,36 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    impurity.url = "github:outfoxxed/impurity.nix";
   };
 
   outputs = {
     self,
     nix-darwin,
     home-manager,
-    impurity,
     ...
   }: let
     system = "aarch64-darwin";
-
-    commonModules = [
-      ./system/configuration.nix
-      home-manager.darwinModules.home-manager
-      {
-        imports = [impurity.nixosModules.impurity];
-        impurity.configRoot = self;
-      }
-      ({impurity, ...}: {
-        home-manager.useGlobalPkgs = true;
-        home-manager.useUserPackages = true;
-        home-manager.backupFileExtension = "backup";
-        home-manager.extraSpecialArgs = {
-          inherit impurity;
-          dots = self;
-        };
-        home-manager.users.liempo = import ./home/liempo.nix;
-
-        users.users.liempo = {
-          name = "liempo";
-          home = "/Users/liempo";
-        };
-      })
-    ];
   in {
     darwinConfigurations.workstation = nix-darwin.lib.darwinSystem {
       inherit system;
-      modules =
-        commonModules
-        ++ [
-          {impurity.enable = false;}
-        ];
-    };
+      modules = [
+        ./system/configuration.nix
+        home-manager.darwinModules.home-manager
+        {
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.backupFileExtension = "backup";
+          home-manager.extraSpecialArgs = {
+            dots = self;
+          };
+          home-manager.users.liempo = import ./home/liempo.nix;
 
-    darwinConfigurations.workstation-impure = nix-darwin.lib.darwinSystem {
-      inherit system;
-      modules =
-        commonModules
-        ++ [
-          {impurity.enable = true;}
-        ];
+          users.users.liempo = {
+            name = "liempo";
+            home = "/Users/liempo";
+          };
+        }
+      ];
     };
   };
 }

@@ -6,17 +6,8 @@ Apply configuration changes with `drs` (**darwin rebuild switch**).
 ## Commands
 
 ```bash
-drs              # pure rebuild — default
-drs --impure     # impure rebuild — writable config symlinks
+drs
 ```
-
-| Mode | Flake output | Config files |
-|------|--------------|--------------|
-| Pure | `#workstation` | Copied from Nix store (read-only) |
-| Impure | `#workstation-impure` | Symlinked into `~/.dots` |
-
-Impure mode needs `IMPURITY_PATH=$HOME/.dots` and `--impure`.
-`drs --impure` sets both. See [impurity.md](impurity.md).
 
 ## Equivalent manual command
 
@@ -30,10 +21,7 @@ Rebuild after you:
 
 - Edit `flake.nix`, `home/liempo.nix`, or `system/configuration.nix`
 - Add or remove home-manager packages
-- Change shell functions or git/SSH config
-
-In pure mode, edits under `home/.config/` also need a rebuild.
-In impure mode, you can edit Neovim config live.
+- Change shell functions, git/SSH config, or files under `home/.config/`
 
 ## Validate without applying
 

@@ -106,13 +106,7 @@
         }
 
         drs() {
-          if [[ "$1" == "--impure" ]]; then
-            shift
-            IMPURITY_PATH="$HOME/.dots" sudo --preserve-env=IMPURITY_PATH \
-              darwin-rebuild switch --flake "$HOME/.dots#workstation-impure" --impure "$@"
-          else
-            sudo darwin-rebuild switch --flake "$HOME/.dots#workstation" "$@"
-          fi
+          sudo darwin-rebuild switch --flake "$HOME/.dots#workstation" "$@"
         }
       '';
     };

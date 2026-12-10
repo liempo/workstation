@@ -8,9 +8,9 @@ Agents start at [AGENTS.md](../AGENTS.md). That file is the router and lists the
 
 | Path | Purpose |
 |------|---------|
-| `flake.nix` | Flake inputs and two darwin configurations |
+| `flake.nix` | Flake inputs and darwin configuration |
 | `system/configuration.nix` | System packages, Homebrew casks, fonts, Stage Manager / native tiling, ⌘Esc Stage Manager toggle, Tinycast shortcuts |
-| `home/liempo.nix` | Home-manager entry: imports and XDG / impurity links |
+| `home/liempo.nix` | Home-manager entry: imports and XDG links |
 | `home/git.nix` | Multi-account git, SSH defaults, key auto-load |
 | `home/shell.nix` | Zsh, helpers (`drs`, `vact`), fzf/zoxide/direnv |
 | `home/packages.nix` | User packages (nodejs, bun, deno) |
@@ -22,7 +22,6 @@ Agents start at [AGENTS.md](../AGENTS.md). That file is the router and lists the
 | Output | Use |
 |--------|-----|
 | `#workstation` | Default rebuild. Config files come from the Nix store (read-only). |
-| `#workstation-impure` | Writable symlinks into this repo via [impurity.nix](https://github.com/outfoxxed/impurity.nix). |
 
 Rebuild with the `drs` shell function. See [workflows/rebuild.md](workflows/rebuild.md).
 
@@ -37,5 +36,4 @@ Rebuild with the `drs` shell function. See [workflows/rebuild.md](workflows/rebu
 | [shell.md](workflows/shell.md) | Shell helpers (`drs`, `vact`), tmux |
 | [syncthing.md](workflows/syncthing.md) | Sync `~/Box` with devstation |
 | [launchd.md](workflows/launchd.md) | Launchd labels in System Settings |
-| [impurity.md](workflows/impurity.md) | Live editing of config in this repo |
 | [neovim.md](workflows/neovim.md) | Editor setup and LSP |

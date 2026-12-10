@@ -93,7 +93,7 @@ After rebuilding with `drs`, reload an existing tmux server with
 
 | Command | Alias | Purpose |
 |---------|-------|---------|
-| `drs` | none | Rebuild system config. Use `drs --impure` for writable symlinks. |
+| `drs` | none | Rebuild system config (`#workstation`). |
 | `vact` | none | Activate or deactivate `./.venv` by directory. |
 | `tat [directory]` | none | Attach to/create or switch to a directory's tmux session. |
 

@@ -1,5 +1,4 @@
 {
-  impurity,
   dots,
   ...
 }: let
@@ -34,8 +33,7 @@ in {
       recursive = true;
     };
     "nvim" = {
-      # Whole directory as one link. recursive=true defeats impurity (per-file store copies).
-      source = impurity.link "${dotconfig}/.config/nvim";
+      source = "${dotconfig}/.config/nvim";
     };
     "tmux" = {
       source = "${dotconfig}/.config/tmux";
