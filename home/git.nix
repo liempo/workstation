@@ -34,10 +34,6 @@
     lib.map (account: account.sshKey) (lib.attrValues gitAccounts)
   );
 in {
-  _module.args = {
-    inherit gitAccounts;
-  };
-
   programs.git = {
     enable = true;
     settings = {
