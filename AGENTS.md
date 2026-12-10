@@ -12,7 +12,7 @@ This file is the router for agents. Prefer the workflow docs for full procedures
 | Git accounts, `core.sshCommand`, remotes | [docs/workflows/git.md](docs/workflows/git.md) |
 | Node / Bun / Deno / direnv | [docs/workflows/toolchains.md](docs/workflows/toolchains.md) |
 | Rebuild (`drs`) | [docs/workflows/rebuild.md](docs/workflows/rebuild.md) |
-| Shell helpers (`drs`, `vact`), tmux | [docs/workflows/shell.md](docs/workflows/shell.md) |
+| Shell helpers (`drs`, `tat`), tmux | [docs/workflows/shell.md](docs/workflows/shell.md) |
 | Launchd / System Settings labels | [docs/workflows/launchd.md](docs/workflows/launchd.md) |
 | Neovim / LSP | [docs/workflows/neovim.md](docs/workflows/neovim.md) |
 
@@ -38,6 +38,6 @@ Start at [docs/README.md](docs/README.md). Do not invent workflows that contradi
 | `system/configuration.nix` | System packages, Homebrew casks |
 | `home/liempo.nix` | Home-manager entry: imports + XDG links |
 | `home/git.nix` | Multi-account git, SSH defaults, key auto-load |
-| `home/shell.nix` | Zsh, oh-my-zsh, fzf/zoxide/direnv, `drs`/`vact` |
+| `home/shell.nix` | Zsh, oh-my-zsh, fzf/zoxide/direnv, `drs`/`tat` |
 | `home/packages.nix` | User packages (nodejs, bun, deno); LSPs via Mason |
 | `home/.config/nvim/` | Neovim config |

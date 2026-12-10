@@ -25,18 +25,10 @@ and back in if the repeat settings do not take effect.
 
 ## Tmux
 
-Zsh does not start or attach to tmux automatically. Run `tat [directory]` to attach
-to or create a session for that directory (default: current directory), with new
-sessions starting there. For example, `tat ~/.dots`. Inside tmux, it switches to
-the matching session, creating it detached first if needed, without nesting tmux.
-The calling shell's directory is unchanged.
-Session names use the physical directory path, with the home prefix shortened to `~`
-and dots/colons replaced by underscores (for example, `~/.dots` becomes `~/_dots`).
-There is no hash suffix. Symlink paths share a session; paths differing only in
-replaced characters can collide. Old hash-named sessions are not renamed.
-There is no menu or shared `main` session; existing sessions are left untouched.
-`TMUX_AUTO` and `TMUX_AUTO_MAIN` are no longer used.
-`tat` runs tmux without replacing the shell, so detaching or exiting tmux returns to the shell.
+Zsh does not start or attach to tmux automatically. Run `tat [directory]` (a thin
+wrapper around `sesh connect "${1:-.}"`) to attach to or create a session for that
+directory (default: current directory), or switch to it when already inside tmux.
+Using `sesh connect` keeps session naming consistent with the `tmux-sessions` picker.
 
 Tmux uses built-in status formatting and two local, TPM-compatible plugins loaded
 directly from `home/.config/tmux/plugins/` (no TPM): `tmux-sessions` and `tmux-ssh`.
@@ -94,7 +86,6 @@ After rebuilding with `drs`, reload an existing tmux server with
 | Command | Alias | Purpose |
 |---------|-------|---------|
 | `drs` | none | Rebuild system config (`#workstation`). |
-| `vact` | none | Activate or deactivate `./.venv` by directory. |
 | `tat [directory]` | none | Attach to/create or switch to a directory's tmux session. |
 
 ### drs

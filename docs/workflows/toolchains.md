@@ -60,10 +60,3 @@ See [neovim.md](neovim.md).
 | Android SDK / `adb` | Studio installs under `~/Library/Android/sdk`; home-manager sets `ANDROID_HOME`, `ANDROID_SDK_ROOT`, and `platform-tools` on `PATH` (`home/shell.nix`) |
 
 The SDK is not a Nix package. After Studio installs platform-tools, `adb` is on `PATH` in new shells.
-
-## Python virtualenvs
-
-Run `vact` to activate `./.venv` when that directory exists.
-Run it again outside the active virtualenv's parent directory tree to deactivate.
-It does not run automatically on directory changes.
-This path is separate from Nix and direnv.
