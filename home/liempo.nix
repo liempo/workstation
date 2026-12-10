@@ -8,6 +8,7 @@ in {
     ./git.nix
     ./shell.nix
     ./packages.nix
+    ./kvm.nix
   ];
 
   # Launchd user service; pair peers in the localhost GUI.

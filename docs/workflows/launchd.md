@@ -13,6 +13,7 @@ macOS picks a display name from:
 | Item | Label | Settings name |
 |------|-------|---------------|
 | SSH key auto-load (home-manager) | `com.liempo.ssh-add-keys` | `sh` (`/bin/sh` wrapper) |
+| KVM monitor input switch — UGreen USB Switch (home-manager) | `com.liempo.kvm` | `sh` (`/bin/sh` + `wait4path`) |
 | nix-darwin activate-system | `com.liempo.activate-system` | `sh` (`/bin/sh` + `wait4path`, required at boot) |
 | Determinate Nix daemon / store | `systems.determinate.*` | Determinate Systems (signed binaries) |
 | Determinate nix-hook | `systems.determinate.nix-installer.nix-hook` | `sh` (installer plist, outside this flake) |
