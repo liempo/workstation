@@ -6,56 +6,94 @@
   monitorVendor = "13929"; # 0x3669
   monitorModel = "15540"; # 0x3cb4
   targetInput = "17"; # HDMI1 (battlestation)
+  workstationInputReadback = "110"; # m1ddc `get input` value when MSI is on DisplayPort
 
-  # Mirror the external monitor onto the built-in display (public CoreGraphics API).
-  # Mirroring keeps windows on the MacBook screen while the monitor shows battlestation.
+  # Disable/enable the external monitor in macOS without unplugging it (SkyLight CGSConfigureDisplayEnabled).
+  # Disabling moves windows cleanly to the built-in screen while the monitor shows battlestation.
   kvmDisplay = pkgs.stdenv.mkDerivation {
     name = "kvm-display";
     dontUnpack = true;
     buildPhase = ''
       cat > display.c << 'EOF'
       #include <CoreGraphics/CoreGraphics.h>
+      #include <dlfcn.h>
+      #include <stdbool.h>
       #include <stdio.h>
+      #include <stdlib.h>
       #include <string.h>
+
+      typedef CGError (*CGSConfigureDisplayEnabledFn)(CGDisplayConfigRef, CGDirectDisplayID, bool);
 
       static const uint32_t kMonitorVendor = ${monitorVendor};
       static const uint32_t kMonitorModel = ${monitorModel};
+      static const char *kIdFile = "/tmp/kvm-display-id";
 
-      static int find_displays(CGDirectDisplayID *external, CGDirectDisplayID *builtin) {
+      static CGDirectDisplayID find_external(void) {
         CGDirectDisplayID ids[16];
         uint32_t count = 0;
-        *external = kCGNullDirectDisplay;
-        *builtin = kCGNullDirectDisplay;
-        if (CGGetOnlineDisplayList(16, ids, &count) != kCGErrorSuccess) return 0;
-        for (uint32_t i = 0; i < count; i++) {
-          if (CGDisplayIsBuiltin(ids[i])) {
-            *builtin = ids[i];
-          } else if (CGDisplayVendorNumber(ids[i]) == kMonitorVendor &&
-                     CGDisplayModelNumber(ids[i]) == kMonitorModel) {
-            *external = ids[i];
+        if (CGGetOnlineDisplayList(16, ids, &count) == kCGErrorSuccess) {
+          for (uint32_t i = 0; i < count; i++) {
+            if (!CGDisplayIsBuiltin(ids[i]) &&
+                CGDisplayVendorNumber(ids[i]) == kMonitorVendor &&
+                CGDisplayModelNumber(ids[i]) == kMonitorModel) {
+              return ids[i];
+            }
           }
         }
-        return *external != kCGNullDirectDisplay && *builtin != kCGNullDirectDisplay;
+        // Fallback: read last saved display ID (in case disabled display is omitted from online list).
+        FILE *f = fopen(kIdFile, "r");
+        if (f) {
+          unsigned id = 0;
+          int ok = fscanf(f, "%u", &id) == 1;
+          fclose(f);
+          if (ok && id != 0) return (CGDirectDisplayID)id;
+        }
+        return kCGNullDirectDisplay;
+      }
+
+      static void save_id(CGDirectDisplayID id) {
+        FILE *f = fopen(kIdFile, "w");
+        if (f) {
+          fprintf(f, "%u\n", (unsigned)id);
+          fclose(f);
+        }
+      }
+
+      static CGSConfigureDisplayEnabledFn load_cgs_fn(void) {
+        void *sl = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY);
+        CGSConfigureDisplayEnabledFn fn = (CGSConfigureDisplayEnabledFn)dlsym(RTLD_DEFAULT, "CGSConfigureDisplayEnabled");
+        if (!fn && sl) fn = (CGSConfigureDisplayEnabledFn)dlsym(sl, "CGSConfigureDisplayEnabled");
+        return fn;
       }
 
       int main(int argc, char **argv) {
-        if (argc < 2 || (strcmp(argv[1], "mirror") && strcmp(argv[1], "unmirror"))) {
-          fprintf(stderr, "usage: kvm-display mirror|unmirror\n");
+        if (argc < 2 || (strcmp(argv[1], "disable") && strcmp(argv[1], "enable") && strcmp(argv[1], "is-disabled"))) {
+          fprintf(stderr, "usage: kvm-display disable|enable|is-disabled\n");
           return 2;
         }
-        CGDirectDisplayID ext, builtin;
-        if (!find_displays(&ext, &builtin)) {
-          fprintf(stderr, "kvm-display: external monitor or built-in display not found\n");
+        CGDirectDisplayID ext = find_external();
+        if (ext == kCGNullDirectDisplay) {
+          fprintf(stderr, "kvm-display: external monitor not found\n");
           return 1;
         }
+        if (strcmp(argv[1], "is-disabled") == 0) {
+          return CGDisplayIsActive(ext) ? 1 : 0;
+        }
+        CGSConfigureDisplayEnabledFn fn = load_cgs_fn();
+        if (!fn) {
+          fprintf(stderr, "kvm-display: CGSConfigureDisplayEnabled unavailable\n");
+          return 1;
+        }
+        bool enable = strcmp(argv[1], "enable") == 0;
+        if (!enable) save_id(ext);
         CGDisplayConfigRef cfg;
         if (CGBeginDisplayConfiguration(&cfg) != kCGErrorSuccess) return 1;
-        CGDirectDisplayID master = strcmp(argv[1], "mirror") == 0 ? builtin : kCGNullDirectDisplay;
-        if (CGConfigureDisplayMirrorOfDisplay(cfg, ext, master) != kCGErrorSuccess) {
+        if (fn(cfg, ext, enable) != kCGErrorSuccess) {
           CGCancelDisplayConfiguration(cfg);
           return 1;
         }
         if (CGCompleteDisplayConfiguration(cfg, kCGConfigureForSession) != kCGErrorSuccess) return 1;
+        if (enable) remove(kIdFile);
         return 0;
       }
       EOF
@@ -68,18 +106,37 @@
   };
 
   # Usage: kvm-trigger [away|back]
-  #   away: switch monitor to battlestation (HDMI1) and mirror the display off the workstation.
-  #   back: unmirror so the monitor is extended again.
+  #   away: switch monitor to battlestation (HDMI1), disable external display in macOS,
+  #         and watch DDC input so switching back via OSD also re-enables it automatically.
+  #   back: stop any OSD watcher and re-enable the external display.
   kvmTrigger = pkgs.writeShellApplication {
     name = "kvm-trigger";
     runtimeInputs = [pkgs.m1ddc pkgs.gnugrep pkgs.gnused];
     text = ''
       mode=''${1:-away}
+      pidfile="/tmp/kvm-osd-watch.pid"
+
+      stop_osd_watch() {
+        if [[ -f "$pidfile" ]]; then
+          kill "$(cat "$pidfile")" 2>/dev/null || true
+          rm -f "$pidfile"
+        fi
+      }
 
       if [[ "$mode" == back ]]; then
-        ${kvmDisplay}/bin/kvm-display unmirror >/dev/null 2>&1 || true
+        stop_osd_watch
+        # Wait for the external monitor to finish DisplayPort handshake after replug.
+        for _ in $(seq 1 20); do
+          if ${kvmDisplay}/bin/kvm-display enable >/dev/null 2>&1; then
+            exit 0
+          fi
+          sleep 0.5
+        done
         exit 0
       fi
+
+      # Brief settle delay so a full dock/cable unplug drops AC/DP before guards run.
+      sleep 0.5
 
       # Guard 1: workstation must be on AC power (charging / plugged in).
       if ! /usr/bin/pmset -g batt | grep -q "AC Power"; then
@@ -93,7 +150,23 @@
       fi
 
       m1ddc display "$display_id" set input "${targetInput}" >/dev/null
-      ${kvmDisplay}/bin/kvm-display mirror >/dev/null 2>&1 || true
+      ${kvmDisplay}/bin/kvm-display disable >/dev/null 2>&1 || true
+
+      # Watch for manual OSD / Auto Scan switch back to DisplayPort while disabled.
+      stop_osd_watch
+      (
+        sleep 2
+        while ${kvmDisplay}/bin/kvm-display is-disabled >/dev/null 2>&1; do
+          cur=$(m1ddc display "$display_id" get input 2>/dev/null || true)
+          if [[ "$cur" == "${workstationInputReadback}" ]]; then
+            ${kvmDisplay}/bin/kvm-display enable >/dev/null 2>&1 || true
+            break
+          fi
+          sleep 2
+        done
+        rm -f "$pidfile"
+      ) </dev/null >/dev/null 2>&1 &
+      echo $! > "$pidfile"
     '';
   };
 
