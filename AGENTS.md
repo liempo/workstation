@@ -14,7 +14,7 @@ This file is the router for agents. Prefer the workflow docs for full procedures
 | Rebuild (`drs`) | [docs/workflows/rebuild.md](docs/workflows/rebuild.md) |
 | Shell helpers (`drs`, `tat`), tmux | [docs/workflows/shell.md](docs/workflows/shell.md) |
 | Launchd / System Settings labels | [docs/workflows/launchd.md](docs/workflows/launchd.md) |
-| KVM monitor switching (UGreen) | [docs/workflows/kvm.md](docs/workflows/kvm.md) |
+| KVM monitor switching | [docs/workflows/kvm.md](docs/workflows/kvm.md) |
 | Neovim / LSP | [docs/workflows/neovim.md](docs/workflows/neovim.md) |
 
 Start at [docs/README.md](docs/README.md). Do not invent workflows that contradict those files.

@@ -14,7 +14,7 @@ Agents start at [AGENTS.md](../AGENTS.md). That file is the router and lists the
 | `home/git.nix` | Multi-account git, SSH defaults, key auto-load |
 | `home/shell.nix` | Zsh, helpers (`drs`, `tat`), fzf/zoxide/direnv |
 | `home/packages.nix` | User packages (nodejs, bun, deno) |
-| `home/kvm.nix` | UGreen USB Switch KVM watcher (`m1ddc` + display mirror) |
+| `home/kvm.nix` | USB switch KVM watcher (`m1ddc` + display mirror) |
 | `home/.config/` | Neovim, tmux, Ghostty config files |
 | `home/.ideavimrc` | IntelliJ/IdeaVim keybindings |
 
@@ -36,6 +36,6 @@ Rebuild with the `drs` shell function. See [workflows/rebuild.md](workflows/rebu
 | [rebuild.md](workflows/rebuild.md) | `drs` and how to apply changes |
 | [shell.md](workflows/shell.md) | Shell helpers (`drs`, `tat`), tmux |
 | [syncthing.md](workflows/syncthing.md) | Sync `~/Box` with devstation |
-| [kvm.md](workflows/kvm.md) | UGreen USB Switch DDC/CI monitor switching |
+| [kvm.md](workflows/kvm.md) | USB switch DDC/CI monitor switching |
 | [launchd.md](workflows/launchd.md) | Launchd labels in System Settings |
 | [neovim.md](workflows/neovim.md) | Editor setup and LSP |

@@ -1,5 +1,5 @@
 {pkgs, ...}: let
-  # UGreen USB Switch / monitor USB hub (GenesysLogic USB2.1 Hub).
+  # USB switch hub (GenesysLogic USB2.1 Hub).
   usbVendorId = "0x05e3"; # 1507
   usbProductId = "0x0610"; # 1552
   monitorName = "MSI MAG301CR2";
@@ -135,7 +135,7 @@
         return seen;
       }
 
-      // Hub disconnected (UGreen switched away from workstation) -> hand off to battlestation.
+      // Hub disconnected (USB switched away from workstation) -> hand off to battlestation.
       static void on_device_removed(void *refCon, io_iterator_t iterator) {
         (void)refCon;
         if (!drain(iterator)) return;
@@ -146,7 +146,7 @@
         run_trigger("away");
       }
 
-      // Hub reconnected (UGreen switched back to workstation) -> restore the display.
+      // Hub reconnected (USB switched back to workstation) -> restore the display.
       static void on_device_added(void *refCon, io_iterator_t iterator) {
         (void)refCon;
         if (!drain(iterator)) return;

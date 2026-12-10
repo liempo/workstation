@@ -1,10 +1,10 @@
-# KVM monitor switching (UGreen USB Switch)
+# KVM monitor switching
 
-Automatic DDC/CI input switching for the shared `MSI MAG301CR2` monitor when toggling the physical UGreen USB Switch between `workstation` (macOS, DisplayPort) and `battlestation` (Windows, HDMI1).
+Automatic DDC/CI input switching for the shared `MSI MAG301CR2` monitor when toggling the physical USB switch between `workstation` (macOS, DisplayPort) and `battlestation` (Windows, HDMI1).
 
 ## How it works
 
-Both machines are stateless and watch for USB disconnect of the UGreen hub (`0x05e3:0x0610`):
+Both machines are stateless and watch for USB disconnect of the switch hub (`0x05e3:0x0610`):
 
 - **Workstation (`home/kvm.nix`, `com.liempo.kvm`):**
   - `kvm-watch` listens to IOKit USB match/termination events (2-second debounce).
