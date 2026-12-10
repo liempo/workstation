@@ -76,9 +76,30 @@
   '';
 
   # Keep Spotlight indexing off; reload symbolic hotkeys after defaults write.
+  # Also wrap Determinate's nix-hook if it still points to /bin/sh so System
+  # Settings shows "determinate-nix-hook" instead of a generic "sh" (operator
+  # preference: generic "sh" entries in Login Items are a mental health trigger).
   system.activationScripts.postActivation.text = ''
     echo "disabling Spotlight indexing" >&2
     /usr/bin/mdutil -a -i off >/dev/null 2>&1 || true
+
+    nix_hook_plist="/Library/LaunchDaemons/systems.determinate.nix-installer.nix-hook.plist"
+    nix_hook_bin="/usr/local/libexec/determinate-nix-hook"
+    if [ -f "$nix_hook_plist" ]; then
+      arg0=$(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:0' "$nix_hook_plist" 2>/dev/null || true)
+      arg1=$(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:1' "$nix_hook_plist" 2>/dev/null || true)
+      if [ "$arg0" = "/bin/sh" ] && [ "$arg1" = "-c" ]; then
+        hook_cmd=$(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:2' "$nix_hook_plist")
+        install -d -m 755 /usr/local/libexec
+        printf '#!/bin/sh\n%s\n' "$hook_cmd" > "$nix_hook_bin"
+        chmod 755 "$nix_hook_bin"
+        /usr/libexec/PlistBuddy -c 'Delete :ProgramArguments' "$nix_hook_plist"
+        /usr/libexec/PlistBuddy -c 'Add :ProgramArguments array' "$nix_hook_plist"
+        /usr/libexec/PlistBuddy -c "Add :ProgramArguments:0 string $nix_hook_bin" "$nix_hook_plist"
+        /bin/launchctl bootout system/systems.determinate.nix-installer.nix-hook >/dev/null 2>&1 || true
+        /bin/launchctl bootstrap system "$nix_hook_plist" >/dev/null 2>&1 || true
+      fi
+    fi
 
     /usr/bin/sudo -u liempo /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
   '';

@@ -17,7 +17,7 @@ macOS picks a display name from:
 | Syncthing (home-manager) | `com.liempo.syncthing` | `syncthing` |
 | nix-darwin activate-system | `com.liempo.activate-system` | `com.liempo.activate-system` (`/usr/local/libexec` wrapper) |
 | Determinate Nix daemon / store | `systems.determinate.*` | Determinate Systems (signed binaries) |
-| Determinate nix-hook | `systems.determinate.nix-installer.nix-hook` | `sh` (installer plist, outside this flake) |
+| Determinate nix-hook | `systems.determinate.nix-installer.nix-hook` | `determinate-nix-hook` (`/usr/local/libexec` wrapper) |
 
 ## Why jobs show as `sh`
 
@@ -36,7 +36,8 @@ The nix-darwin `activate-system` daemon uses a named wrapper instead:
 
 The wrapper is written by `system.activationScripts.preActivation` in `system/configuration.nix`.
 Its basename is the name Settings shows.
-The Determinate nix-hook still starts with `/bin/sh` (see Limits).
+
+For the same reason — generic `sh` entries in Login Items are a mental health trigger for the operator — `postActivation` also wraps Determinate's `systems.determinate.nix-installer.nix-hook` plist into `/usr/local/libexec/determinate-nix-hook` whenever its `ProgramArguments` start with `/bin/sh -c`. It copies the exact command from Determinate's plist so updates to the hook command are preserved on the next `drs`.
 
 ## nix-darwin prefix
 
@@ -69,7 +70,7 @@ plutil -p /Library/LaunchDaemons/systems.determinate.nix-installer.nix-hook.plis
 
 ## Limits
 
-- Determinate owns `systems.determinate.nix-installer.nix-hook`. Do not retarget it at store binaries. It stays `sh` in Settings.
+- Determinate owns `systems.determinate.nix-installer.nix-hook` and may overwrite its plist on Determinate updates; running `drs` re-applies the `/usr/local/libexec/determinate-nix-hook` wrapper automatically.
 - nix-darwin `serviceConfig` has no freeform plist keys. System daemons cannot set `AssociatedBundleIdentifiers` without upstream changes.
 - After you change executables, log out and log in (or reboot) if Settings still shows a stale name. BTM caches the old name.
 - A leftover `~/Applications/Workstation.app` from older generations is unused; remove it by hand if it remains after `drs`.
