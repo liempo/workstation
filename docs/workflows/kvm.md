@@ -7,7 +7,7 @@ Automatic DDC/CI input switching for the shared `MSI MAG301CR2` monitor when tog
 Both machines are stateless and watch for USB disconnect of the switch hub (`0x05e3:0x0610`):
 
 - **Workstation (`home/kvm.nix`, `com.liempo.kvm`):**
-  - `kvm-watch` listens to IOKit USB match/termination events (2-second debounce).
+  - `kvm` listens to IOKit USB match/termination events (2-second debounce).
   - **On disconnect (`kvm-trigger away`):** if on AC power (`pmset`) and `MSI MAG301CR2` is connected, sends `m1ddc` VCP `0x60 = 17` (HDMI1) and runs `kvm-display mirror` so windows move to the built-in screen.
   - **On reconnect (`kvm-trigger back`):** runs `kvm-display unmirror` to restore extended display mode.
 - **Battlestation (`C:\Users\Liempo\.local\bin\kvm.ps1`, Scheduled Task `KVM`):**

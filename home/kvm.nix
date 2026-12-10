@@ -98,7 +98,7 @@
   };
 
   kvmWatch = pkgs.stdenv.mkDerivation {
-    name = "kvm-watch";
+    name = "kvm";
     dontUnpack = true;
     buildPhase = ''
       cat > watch.c << 'EOF'
@@ -173,7 +173,7 @@
 
         IONotificationPortRef notify_port = IONotificationPortCreate(kIOMainPortDefault);
         if (!notify_port) {
-          fprintf(stderr, "kvm-watch: failed to create IOKit notification port\n");
+          fprintf(stderr, "kvm: failed to create IOKit notification port\n");
           return 1;
         }
 
@@ -193,7 +193,7 @@
           &removed_iter
         );
         if (kr != KERN_SUCCESS) {
-          fprintf(stderr, "kvm-watch: failed to register removal notification (0x%x)\n", kr);
+          fprintf(stderr, "kvm: failed to register removal notification (0x%x)\n", kr);
           return 1;
         }
 
@@ -207,7 +207,7 @@
           &added_iter
         );
         if (kr != KERN_SUCCESS) {
-          fprintf(stderr, "kvm-watch: failed to register add notification (0x%x)\n", kr);
+          fprintf(stderr, "kvm: failed to register add notification (0x%x)\n", kr);
           return 1;
         }
 
@@ -219,11 +219,11 @@
         return 0;
       }
       EOF
-      $CC -O2 -Wall -Wextra watch.c -framework IOKit -framework CoreFoundation -o kvm-watch
+      $CC -O2 -Wall -Wextra watch.c -framework IOKit -framework CoreFoundation -o kvm
     '';
     installPhase = ''
       mkdir -p "$out/bin"
-      cp kvm-watch "$out/bin/kvm-watch"
+      cp kvm "$out/bin/kvm"
     '';
   };
 in {
@@ -239,7 +239,7 @@ in {
     waitForNixStore = false;
     config = {
       Label = "com.liempo.kvm";
-      ProgramArguments = ["${kvmWatch}/bin/kvm-watch"];
+      ProgramArguments = ["${kvmWatch}/bin/kvm"];
       RunAtLoad = true;
       KeepAlive = true;
       LimitLoadToSessionType = "Aqua";
