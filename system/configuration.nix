@@ -30,7 +30,6 @@
     # Native macOS package includes the VM support needed by Podman Machine.
     brews = ["podman"];
     casks = [
-      "arc"
       "crest-browser"
       "discord"
       "ghostty"
