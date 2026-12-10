@@ -68,6 +68,30 @@ plutil -p /Library/LaunchDaemons/com.liempo.activate-system.plist
 plutil -p /Library/LaunchDaemons/systems.determinate.nix-installer.nix-hook.plist
 ```
 
+## Revert boot-daemon wrappers
+
+To revert both boot daemons back to default `/bin/sh` execution:
+
+1. Remove the `activate-system` wrapper (`launchd.daemons.activate-system` and `preActivation`) and the `determinate-nix-hook` block in `postActivation` from `system/configuration.nix`, then run `drs`.
+2. Restore Determinate's `nix-hook` plist (or wait for the next Determinate update):
+
+```bash
+plist="/Library/LaunchDaemons/systems.determinate.nix-installer.nix-hook.plist"
+sudo /usr/libexec/PlistBuddy -c 'Delete :ProgramArguments' "$plist"
+sudo /usr/libexec/PlistBuddy -c 'Add :ProgramArguments array' "$plist"
+sudo /usr/libexec/PlistBuddy -c 'Add :ProgramArguments:0 string /bin/sh' "$plist"
+sudo /usr/libexec/PlistBuddy -c 'Add :ProgramArguments:1 string -c' "$plist"
+sudo /usr/libexec/PlistBuddy -c 'Add :ProgramArguments:2 string "/bin/wait4path /nix/nix-installer && /nix/nix-installer repair"' "$plist"
+sudo launchctl bootout system/systems.determinate.nix-installer.nix-hook 2>/dev/null || true
+sudo launchctl bootstrap system "$plist"
+```
+
+3. Remove the wrapper scripts:
+
+```bash
+sudo rm -f /usr/local/libexec/com.liempo.activate-system /usr/local/libexec/determinate-nix-hook
+```
+
 ## Limits
 
 - Determinate owns `systems.determinate.nix-installer.nix-hook` and may overwrite its plist on Determinate updates; running `drs` re-applies the `/usr/local/libexec/determinate-nix-hook` wrapper automatically.
